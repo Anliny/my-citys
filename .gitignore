@@ -1,0 +1,50 @@
+# 依赖、测试与临时构建产物
+node_modules/
+.pnpm-store/
+coverage/
+.vitest/
+*.tsbuildinfo
+*.log
+/dist/
+/build/
+/apps/*/dist/
+/packages/*/dist/
+
+# 只忽略 Cocos 项目根下的本机状态，不匹配 assets/ 内同名目录与 .meta
+/apps/game/library/
+/apps/game/temp/
+/apps/game/local/
+/apps/game/profiles/
+/apps/game/build/
+/apps/game/native/engine/*/build/
+
+# 本地配置及凭据。示例文件只允许放占位值。
+.env
+.env.*
+!.env.example
+!.env.*.example
+*.local.env
+project.private.config.json
+secrets/
+*.key
+*.pem
+*.p12
+*.pfx
+*.jks
+*.keystore
+
+# 正式交付的方案 PDF 由文档直接引用；其他输出按需单独批准。
+/output/*
+!/output/pdf/
+/output/pdf/*
+!/output/pdf/my-citys-development.pdf
+
+# 制作源文件独立备份，交付资源和 .meta 在 apps/game/assets 下版本化。
+/art-source/
+
+# 编辑器及系统本机文件
+.idea/
+.vscode/
+.DS_Store
+Thumbs.db
+desktop.ini

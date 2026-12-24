@@ -1,0 +1,19 @@
+# 仓库内文本统一 LF，Windows 命令脚本在检出时使用 CRLF。
+* text=auto eol=lf
+*.bat text eol=crlf
+*.cmd text eol=crlf
+
+# 二进制素材和交付件保持原始字节，不启用 LFS 过滤器。
+*.png binary !eol
+*.jpg binary !eol
+*.jpeg binary !eol
+*.webp binary !eol
+*.gif binary !eol
+*.wav binary !eol
+*.mp3 binary !eol
+*.ogg binary !eol
+*.m4a binary !eol
+*.glb binary !eol
+*.fbx binary !eol
+*.pdf binary !eol
+*.zip binary !eol
