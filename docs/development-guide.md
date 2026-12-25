@@ -1,0 +1,119 @@
+# 两岸小城 · 开发指南
+
+[本地工具](#工具及启动结果) · [微信调试](#微信小游戏调试准备) · [工程目录与编码规范](#工程目录与编码规范)
+
+核验日期：2026-12-24。环境为 Windows 11 家庭中文版 x64（10.0.26200）、PowerShell 7.7.0。以下是本机实测，不是工程锁定版本。进度和验收结论见[任务清单](development-tasks.md#pre-02-review)。
+
+## 工具及启动结果
+
+| 工具 | 本机入口 | 实测结果 |
+| --- | --- | --- |
+| Git | `C:\Program Files\Git\cmd\git.exe` | `git --version` 返回 `2.49.0.windows.1`，可读取当前仓库。 |
+| nvm-windows | `C:\nvm\nvm\nvm.exe` | `nvm version` 返回 `1.2.2`，`nvm list` 显示当前为 20.19.1。 |
+| Node.js | `C:\nvm\nodejs\node.exe` | `node -p` 返回 `v20.19.1`、`x64`；目录链接指向 `C:\nvm\nvm\v20.19.1`。 |
+| pnpm | `C:\nvm\nvm\node_global\pnpm.ps1` | `pnpm --version` 返回 `10.10.0`。PATH 有多个入口，复查时以 `Get-Command` 的实际解析结果为准。 |
+| 备用 Node.js | `C:\nvm\nvm\v24.9.0\node.exe` | 直接调用返回 `v24.9.0`，可启动同一份 pnpm 并返回 `10.10.0`，未切换系统默认版本。 |
+| 微信开发者工具 | `C:\Program Files (x86)\Tencent\微信web开发者工具\` | 安装登记及 `code\package.nw\package.json` 均为 `2.01.2510260`。`微信开发者工具.exe` 存在，`cli.bat --help` 输出命令列表并退出 0。登录态查询见[微信小游戏调试准备](#微信小游戏调试准备)。未验证项目导入或预览。 |
+| VS Code（可选） | `%LOCALAPPDATA%\Programs\Microsoft VS Code\bin\code.cmd` | `code --version` 与 `Code.exe` 均为 `1.137.0` x64；安装登记显示 `1.151.1`，以实际启动入口为准。 |
+| Cocos Dashboard | `C:\ASdk\Cocos\Dashboard\CocosDashboard.exe` | 主程序 2.2.3，Windows 安装登记 2.2.3.2215。安装器退出码 0，启动后检测到 `Cocos Dashboard` 主窗口，响应正常。 |
+| Cocos Creator | `C:\ASdk\Cocos\Creator\3.8.8\CocosCreator.exe` | 官方 Windows ZIP 版 3.8.8，进程初始化成功；Dashboard 已提示 3.8.8 安装成功，未验证工程主界面。 |
+
+## 引擎和运行时选择
+
+- **安装来源**：从 [Cocos 官方下载页](https://www.cocos.com/creator-download) 获取 Windows Dashboard 2.2.3 安装包及 Creator 3.8.8 发行包。安装包与启动诊断保留在 `C:\ASdk\Cocos\Installers`，不放入仓库。Dashboard 采用安装器安装，上表所列 Creator 路径来自官方 ZIP 包的本机解压与检查。
+- **完整性**：Dashboard 安装包与官网提供的 MD5 相符。安装包及两个主程序的 Windows 签名均为 `Valid`，签名方为 `Xiamen Yaji Software Co., Ltd.`。Creator ZIP 完整性测试通过；逐项比较解压文件与压缩包，46,257 个文件的路径、大小均一致，共 3,915,570,914 字节。
+- **启动边界**：Creator 的 `--help` 和无参数启动均输出 `init **** success`，但未检测到可确认的编辑器主窗口。两次均有 4 条 `Load profile failed` 提示，涉及 `local://editor/packages.json`、`local://editor/package.json`、`project://editor/package.json` 和 `local://packages/ui-kit.json`。提示原因未定，不能据此断言安装损坏或编辑器已可用。两次临时检查进程均已结束。
+- **人工复核**：负责人提供的 Dashboard 2.2.3 首页截图显示“Cocos Creator 3.8.8 安装成功”。截图未显示 Dashboard 关联的具体路径。首次创建工程时选择 3.8.8，核对实际使用的路径，并检查上述配置提示是否影响工程加载。
+- **版本边界**：按[主方案 §306、§319](game-development.md)，3.8.8 仍是候选补丁。工程场景验证归 P0-002，Web、微信构建与真机验证归 P0-006。
+- **Node.js**：按 [Node.js 官方发布计划](https://github.com/nodejs/Release/blob/main/schedule.json)，20 系列维护已于 2026-04-30 结束。建议建项时验证仍受维护的 24 系列补丁与 pnpm、引擎和测试工具的组合。备用 24.9.0 仅做启动对照，不据此锁定具体补丁。不要为本项目擅自切换其他项目共用的默认版本。
+
+## 复查命令（PowerShell）
+
+在仓库根目录执行。以下命令不安装依赖、不切换 Node 版本、不要求微信登录。自定义安装时以实际路径替换示例。
+
+```powershell
+Get-Command git, node, pnpm, nvm, code | Select-Object Name, Source
+git --version
+nvm version
+nvm list
+node -p 'JSON.stringify({version:process.version,arch:process.arch,path:process.execPath})'
+pnpm --version
+code --version
+& 'C:\nvm\nvm\v24.9.0\node.exe' 'C:\nvm\nvm\node_global\node_modules\pnpm\bin\pnpm.cjs' --version
+
+$wx = 'C:\Program Files (x86)\Tencent\微信web开发者工具'
+(Get-Content -LiteralPath "$wx\code\package.nw\package.json" -Raw | ConvertFrom-Json).version
+Test-Path -LiteralPath "$wx\微信开发者工具.exe"
+& "$wx\cli.bat" --help
+$LASTEXITCODE
+
+$cocos = @('C:\ASdk\Cocos\Dashboard\CocosDashboard.exe', 'C:\ASdk\Cocos\Creator\3.8.8\CocosCreator.exe')
+foreach ($exe in $cocos) {
+  (Get-Item -LiteralPath $exe).VersionInfo | Select-Object ProductName, ProductVersion
+  Get-AuthenticodeSignature -LiteralPath $exe | Select-Object Path, Status
+}
+```
+
+仓库尚未建立应用或依赖清单，工具能启动不代表依赖安装、项目构建、规则测试或真机运行已经通过。
+
+## 微信小游戏调试准备
+
+从 PowerShell 复查微信开发者工具登录状态（可能启动工具）：
+
+```powershell
+$wx = 'C:\Program Files (x86)\Tencent\微信web开发者工具'
+& "$wx\cli.bat" islogin --lang en
+$LASTEXITCODE
+```
+
+- **账号与项目分开核对。** `login: true` 仅表示工具已登录。由负责人对照目标微信小游戏确认 AppID 已取得、当前微信号的成员角色及开发、预览权限。不要用 Cocos 登录状态或其他项目权限替代。实际检查结果见[核验记录](development-tasks.md#pre-03-review)。
+- **设备按实际可用性登记。** 分别记录可供测试的 Android 手机、iPhone 的型号和系统版本，未知或暂缺单列。无需填写序列号、手机号等个人标识。真机启动时再记录测试构建、微信版本和实测结果。
+- **配置与凭据。** 本地调试配置、私有配置文件、密钥和生成的微信包不入库。示例文件只写占位符。不要把 AppSecret、上传私钥或登录凭据放入客户端、截图或验收记录。提交前检查暂存差异，不只依赖忽略规则。
+
+## 工程目录与编码规范
+
+本节约定建项后的写法，不是可执行命令清单。依据[架构评审 §1、§9～10](architecture-review.md)的 A02～A03、E01～E04 和 WX01～WX05。首版只做本地单城，按实际使用顺序建目录，不提交空壳。
+
+### 工作区与代码归属
+
+根目录用私有 `package.json` 管理共用工具和检查入口，`pnpm-workspace.yaml` 逐项登记已创建的成员，全仓共用并提交一份根 `pnpm-lock.yaml`。在仓库根安装依赖；哪个包使用，哪个包在自己的清单声明，不靠根目录碰巧装了某个库。内部依赖用 `workspace:*`，只在有使用方时添加。
+
+| 规划路径 | 负责什么 | 不放什么 |
+| --- | --- | --- |
+| `apps/game/` | Cocos 工程、必要工程设置；`assets/` 下的场景、预制体、美术、音频和脚本与 `.meta` 成对入库 | 首局数值副本、编辑器缓存、私人配置、制作源件 |
+| `packages/city-core/src/` | 声明规则需要的类型；由状态、已校验配置、操作和显式时间计算结果 | 配置文件读取、系统时钟、存储、Cocos 或微信对象 |
+| `packages/game-config/` | `data/` 存唯一正式数据，`src/` 维护校验和运行时数据入口；价格、地图、步数、心愿条件和资源标识在此修改 | 资源二进制、扣款算法、平台凭据 |
+| `tests/` | 跨包回放、存档故障及构建一致性样本；包内单元用例放各包 `tests/` | 正式存档、供运行包导入的数据 |
+
+先建最小客户端，再按需加入规则、配置和测试。`tests/` 不单列工作区包。首版不建 `apps/server`、`apps/admin`；出现第二个实际使用方后再评估抽取 `contracts`、`test-fixtures`。
+
+### 允许的依赖与配置流向
+
+- **客户端 → 两个共享包。** `apps/game` 只经包名访问公开入口。`game-config` 可用 `import type` 引用 `city-core` 公开的配置类型，不引入规则运行时代码。`city-core` 不反向依赖配置包或客户端。禁止跨包相对路径、深导入 `src/` 或 `dist/`，也不靠路径别名绕过入口。
+- **装配时注入。** 客户端取得校验通过的数据后才创建会话。失败时报告配置来源、字段和原因，不用界面默认值掩盖错误。存档记录所用版本与标识，不作为价格表来源。引擎与平台设置归客户端，私人调试值与凭据按[微信配置约定](#微信小游戏调试准备)处理。
+- **先编译，再消费。** 先生成规则包及类型声明，再校验、构建配置包，最后由 Cocos 使用公开产物。共享包变更后重建下游，Web 和微信包共用同一批规则与配置。若工作区链接不兼容，用同源产物生成本地包并复查标识，不复制源码到 `assets/`。
+
+### 客户端脚本边界
+
+`apps/game/assets/scripts/` 内按职责放置代码。只有 `bootstrap` 负责选择具体平台实现并装配依赖。
+
+| 子目录 | 入口与限制 |
+| --- | --- |
+| `bootstrap/` | 加载配置，装配规则、时钟、存储和 `CitySession`，连接主场景。不要在启动脚本写经营算法。 |
+| `view/` | 地图、镜头、手势和面板。向会话发送意图，显示只读结果，不改余额、不直接存档。 |
+| `session/` | `CitySession` 管理候选和预览编号，串行确认、调用规则和存储接口。不引用具体画面节点或直接调用微信 API。 |
+| `platform/` | 实现 Web、微信的读写和生命周期适配，向会话报告结果。不决定施工是否合法。 |
+
+### 命名、类型检查与格式化
+
+- **命名**：包目录和普通模块用 `kebab-case`，如 `road-network.ts`；类、组件和类型用 `PascalCase`，单一主类文件与类同名，如 `CitySession.ts`。函数与变量用 `camelCase`，布尔量用 `is`、`has` 或 `can` 起头；固定常量用 `UPPER_SNAKE_CASE`，时长显式带单位，如 `elapsedMs`。测试文件用 `*.test.ts`。
+- **类型**：手写 TypeScript 启用 `strict`。导出函数标明参数和返回类型，预览输入只读。外部存档和配置先按 `unknown` 接收，校验后再使用；不得用 `any` 或强制断言跳过校验。
+- **检查**：共享包、测试和客户端分别检查。共享包先生成所需声明；客户端保留 Creator 生成的类型环境，不手改缓存，规则检查不引入引擎或微信全局类型。各自按项目配置执行 `tsc --noEmit`，类型错误必须修复，不能以编辑器能预览代替检查。声明生成与无输出检查分开执行。
+- **格式**：遵守根目录 [`.editorconfig`](../.editorconfig) 和 [`.gitattributes`](../.gitattributes)：UTF-8、两空格、LF、文件末尾换行，Windows 批处理用 CRLF。手写 TS 用单引号和分号，格式检查只读，修复仅针对本次手写文件。排除引擎生成文件、场景、预制体、`.meta`、锁文件和构建产物；不要借格式化批量重写资源。
+
+### 评审时用两个例子检查边界
+
+1. **早餐铺改价**：只在测试副本把 60 改成 70。规则和界面都应取注入值；按架构 §9.2，冻结时钟时修桥前余额应从 120 变为 110。即使格式合法，回放也应拦下偏离基准的配置。若客户端仍显示 60，核对构建输入和配置标识，不改 UI 常量。
+2. **迁店预览**：`view` 上报候选格，`CitySession` 只接纳最新预览，`city-core` 计算服务变化。取消不写档；确认后重新校验并串行保存，非当前槽回读成功才展示成功。失败保留原城，结果不明先查有效槽，不重复扣款。
+
+以上是评审预期，不是测试结果。正式配置字段、自动化命令和实测证据分别随对应任务交付。
