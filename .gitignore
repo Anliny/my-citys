@@ -48,3 +48,6 @@ secrets/
 .DS_Store
 Thumbs.db
 desktop.ini
+
+# Creator 自动生成的服务表单信息，不是工程设置。
+/apps/game/settings/v2/packages/information.json

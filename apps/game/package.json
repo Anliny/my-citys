@@ -1,0 +1,14 @@
+{
+  "name": "game",
+  "private": true,
+  "uuid": "d0387058-3c87-43d7-9684-66fe6cc5685c",
+  "creator": {
+    "version": "3.8.8"
+  },
+  "scripts": {
+    "typecheck": "tsc --noEmit"
+  },
+  "devDependencies": {
+    "typescript": "5.9.3"
+  }
+}
