@@ -1,0 +1,21 @@
+{
+  "name": "city-core",
+  "private": true,
+  "type": "module",
+  "exports": {
+    ".": {
+      "types": "./dist/lib/index.d.ts",
+      "default": "./dist/lib/index.js"
+    }
+  },
+  "files": ["dist/lib"],
+  "scripts": {
+    "build": "tsc -p tsconfig.json",
+    "typecheck": "tsc --noEmit && pnpm run build && tsc -p tsconfig.tests.json --noEmit",
+    "verify:sample": "pnpm run build && tsc -p tsconfig.tests.json && node dist/tests/apply-action.test.js"
+  },
+  "devDependencies": {
+    "@types/node": "20.19.43",
+    "typescript": "5.9.3"
+  }
+}

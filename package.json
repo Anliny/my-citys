@@ -3,6 +3,6 @@
   "private": true,
   "packageManager": "pnpm@10.10.0",
   "scripts": {
-    "typecheck": "pnpm --filter game typecheck"
+    "typecheck": "pnpm --filter city-core typecheck && pnpm --filter game typecheck"
   }
 }

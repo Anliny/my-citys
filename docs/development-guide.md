@@ -93,6 +93,25 @@ $LASTEXITCODE
 - **装配时注入。** 客户端取得校验通过的数据后才创建会话。失败时报告配置来源、字段和原因，不用界面默认值掩盖错误。存档记录所用版本与标识，不作为价格表来源。引擎与平台设置归客户端，私人调试值与凭据按[微信配置约定](#微信小游戏调试准备)处理。
 - **先编译，再消费。** 先生成规则包及类型声明，再校验、构建配置包，最后由 Cocos 使用公开产物。共享包变更后重建下游，Web 和微信包共用同一批规则与配置。若工作区链接不兼容，用同源产物生成本地包并复查标识，不复制源码到 `assets/`。
 
+### 规则核心调用与检查
+
+[规则包](../packages/city-core/package.json)的公开入口为 `city-core`，按 ES 模块导出。`pnpm --filter city-core build` 只编译 `src/`，输出 JavaScript 和声明到 `dist/lib/`。仅使用 ES2020 标准库类型，不加载 DOM、Node、微信或 Creator 全局声明。客户端未使用规则包，不为其提前添加依赖。
+
+[最小转换](../packages/city-core/src/apply-action.ts)用计数验证调用约定，`SampleState`、`SampleAction` 和 `SampleConfig` 不是正式城市数据。调用方以同一时间基准取样，传入整数毫秒；规则不持有时钟或全局状态。
+
+```ts
+import { applyAction, fixedClock } from 'city-core';
+
+const clock = fixedClock(1500);
+const initial = { count: 2, lastActionAtMs: 1000 };
+const result = applyAction(initial, { type: 'increment', amount: 3 }, { maxCount: 5 }, clock.now());
+// result.ok 时读取 result.state；否则读取 result.error.code，保留 initial。
+```
+
+- 时间、计数和上限必须是非负安全整数，增量必须是正安全整数。允许同毫秒操作；早于上一操作返回 `TIME_REVERSED`，无效时间返回 `INVALID_TIME`。
+- 依次检查上限、原状态、操作和时间；无效上限、状态或操作分别返回 `INVALID_CONFIG`、`INVALID_STATE` 或 `INVALID_ACTION`。原计数已超过上限是无效状态；新增后才超限则返回 `LIMIT_EXCEEDED`。成功仅返回新的只读候选状态，不修改输入。
+- [包内复算样例](../packages/city-core/tests/apply-action.test.ts)通过公开入口消费声明和运行产物。`verify:sample` 先构建规则，再单独编译用例到 `dist/tests/` 并用 Node 内置断言运行；测试不进入公开产物。执行方法见 [README](../README.md#独立运行规则样例)。
+
 ### 客户端脚本边界
 
 `apps/game/assets/scripts/` 内按职责放置代码。只有 `bootstrap` 负责选择具体平台实现并装配依赖。

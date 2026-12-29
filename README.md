@@ -32,14 +32,28 @@
 3. 在根目录执行 `pnpm typecheck`。首次打开前没有 `apps/game/temp/tsconfig.cocos.json`，应等待编辑器生成，不手改缓存。
 4. 点击编辑器浏览器预览，选择竖屏。应看到「两岸小城」、河道、启动成功和 DEV · P0-002。点击「点击测试」检查变色与次数，刷新后归零。控制台筛选 `[P0-002]`。这是开发预览，不是 Web 或微信发布包。
 
+## 独立运行规则样例
+
+无需打开 Creator。在仓库根目录执行：
+
+```sh
+pnpm install --frozen-lockfile
+pnpm --filter city-core verify:sample
+```
+
+样例用固定时间 1500 毫秒执行一次加法：初始计数 2，增加 3，上限 5 时得到新计数 5；只把上限改为 4 时返回 `LIMIT_EXCEEDED`，初始计数仍为 2。输出各组 `PASS` 并以 0 退出表示复算通过。这不是金币规则，也不会修改游戏画面或存档。
+
+只检查规则包及其用例用 `pnpm --filter city-core typecheck`。根命令 `pnpm typecheck` 还会检查客户端，需要上方的 Creator 类型环境。详见[规则核心调用与检查](docs/development-guide.md#规则核心调用与检查)。
+
 ## 工程启用顺序
 
-当前 workspace 仅含 `apps/game`，后续目录按需启用。首版只做本地单城。
+当前 workspace 包含 `apps/game` 和 `packages/city-core`，两者暂未接线。首版只做本地单城。
 
 | 阶段 | 计划启用 | 交付重点 |
 | --- | --- | --- |
 | P0-002 | `apps/game/` | Cocos Creator 3.8 LTS 系列、TypeScript、最小竖屏场景 |
-| P0-003～005 | `packages/city-core/`、`packages/game-config/`、测试入口 | 脱离引擎复算城市规则、校验首局配置、运行 Vitest |
+| P0-003 | `packages/city-core/` | 独立编译纯规则、固定时钟复算 |
+| P0-004～005 | `packages/game-config/`、测试入口 | 校验首局配置、运行 Vitest |
 | P0-006 | Web 与微信构建 | 对照配置标识，分别保留调试、构建和真机证据 |
 | P3 / P4 | `apps/server/`、`apps/admin/` | 先试接 NestJS 与 PostgreSQL，再建 Vue 3 运营后台 |
 
