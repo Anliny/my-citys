@@ -12,10 +12,11 @@
   "scripts": {
     "build": "tsc -p tsconfig.json",
     "typecheck": "tsc --noEmit && pnpm run build && tsc -p tsconfig.tests.json --noEmit",
-    "verify:sample": "pnpm run build && tsc -p tsconfig.tests.json && node dist/tests/apply-action.test.js"
+    "verify:sample": "pnpm run build && pnpm -w exec vitest run packages/city-core/tests"
   },
   "devDependencies": {
     "@types/node": "20.19.43",
-    "typescript": "5.9.3"
+    "typescript": "5.9.3",
+    "vitest": "4.1.12"
   }
 }

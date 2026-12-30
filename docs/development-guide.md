@@ -110,7 +110,24 @@ const result = applyAction(initial, { type: 'increment', amount: 3 }, { maxCount
 
 - 时间、计数和上限必须是非负安全整数，增量必须是正安全整数。允许同毫秒操作；早于上一操作返回 `TIME_REVERSED`，无效时间返回 `INVALID_TIME`。
 - 依次检查上限、原状态、操作和时间；无效上限、状态或操作分别返回 `INVALID_CONFIG`、`INVALID_STATE` 或 `INVALID_ACTION`。原计数已超过上限是无效状态；新增后才超限则返回 `LIMIT_EXCEEDED`。成功仅返回新的只读候选状态，不修改输入。
-- [包内复算样例](../packages/city-core/tests/apply-action.test.ts)通过公开入口消费声明和运行产物。`verify:sample` 先构建规则，再单独编译用例到 `dist/tests/` 并用 Node 内置断言运行；测试不进入公开产物。执行方法见 [README](../README.md#独立运行规则样例)。
+- [包内复算样例](../packages/city-core/tests/apply-action.test.ts)通过公开入口消费声明和运行产物。`verify:sample` 先构建规则，再从仓库根调用 Vitest 执行包内用例；原有 Node 断言仍有效，测试不进入公开产物。执行方法见 [README](../README.md#独立运行规则样例)。
+
+### 无画面创建新城
+
+[createNewCity](../packages/city-core/src/create-new-city.ts) 接收已校验的 `FirstCityConfig` 和外部传入的非负安全整数毫秒。由调用方组合两个公开入口，规则包不加载配置包，不读取系统时间。根目录的[跨包用例](../tests/scenarios/new-city.test.ts)演示了这种调用：
+
+```ts
+import { createNewCity, fixedClock } from 'city-core';
+import { firstCityConfig } from 'game-config';
+
+const clock = fixedClock(1500);
+const result = createNewCity(firstCityConfig, clock.now());
+// 成功取 result.state；失败仅返回 result.error.code，没有候选状态。
+```
+
+- 初始城名和金币取自 `initial`。本版固定图只有主路所在的固定住户组接入，按 `mainRoadDistrictId` 取户数，不按数组下标猜测。没有营业建筑，收入为 0。时间非法返回 `INVALID_TIME`，起始地图不匹配或找不到主路住户组返回 `INVALID_CONFIG`；完整的外部输入校验仍由配置包负责。
+- 这是只读的建城候选状态，不是存档。`buildings` 和 `roads` 只表示玩家新增部分，开局均为空。`album.opening` 记录独立布局与桥位逻辑焦点，固定设施由地图和配置标识关联；不生成图片、不决定最终镜头缩放，不执行保存或计费。
+- 两个共享包编译时生成 source map，使覆盖率能从实际加载的 JavaScript 对应回手写 TypeScript。根 [测试类型配置](../tsconfig.tests.json) 单独检查跨包用例、故意失败示范和 Vitest 配置，不把测试环境类型带进规则源码。
 
 ### 首局配置调用与检查
 
@@ -127,7 +144,7 @@ const bridgeCell = cells[y * map.width + x]; // (8,4) 是预留桥位，不代�
 - **构建**：在仓库根执行 `pnpm --filter game-config build`，先编译规则声明和配置包，再按固定文件清单读取数据。[校验器](../packages/game-config/src/validate.ts)检查结构、数值和引用；独立错误一起报告，不用结构错误的文件继续推断关联。配置检查失败会非零退出，不保留上一轮的 `dist/lib/raw-config.js`。
 - **标识**：[构建脚本](../packages/game-config/scripts/sources.ts)按清单角色名组合九份解析结果，仅去掉 `manifest.configContentId`。递归排序对象键，数组保序，以无缩进 JSON 的 UTF-8 字节计算 SHA-256，输出 64 位小写十六进制。`configVersion` 表示玩法版本，不能代替内容标识。
 - **维护**：日常构建只核对标识，不改源文件。若出现 `CFG_CONTENT_ID`，先核实差异；仅在有意修改正式数据后执行 `pnpm --filter game-config refresh:manifest`，重新生成[清单](../packages/game-config/data/manifest.json)中的标识，再按 [README](../README.md#独立验证首局配置) 复算并检查差异。不要手填摘要或把刷新当作玩法验收。
-- **运行**：[公开入口](../packages/game-config/src/index.ts)加载生成的数据并再次校验，由地图特征按行派生逻辑格，递归冻结后导出 `firstCityConfig`。运行时不读文件、不计算摘要，也不引用 Node、Cocos、微信或规则运行时代码。`dist/scripts/` 和 `dist/tests/` 仅用于构建与复验。
+- **运行**：[公开入口](../packages/game-config/src/index.ts)加载生成的数据并再次校验，由地图特征按行派生逻辑格，递归冻结后导出 `firstCityConfig`。运行时不读文件、不计算摘要，也不引用 Node、Cocos、微信或规则运行时代码。`dist/scripts/` 仅用于构建与复验，包内 `tests/` 由 Vitest 单独加载。
 
 ### 客户端脚本边界
 

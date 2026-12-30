@@ -32,6 +32,28 @@
 3. 在根目录执行 `pnpm typecheck`。首次打开前没有 `apps/game/temp/tsconfig.cocos.json`，应等待编辑器生成，不手改缓存。
 4. 点击编辑器浏览器预览，选择竖屏。应看到「两岸小城」、河道、启动成功和 DEV · P0-002。点击「点击测试」检查变色与次数，刷新后归零。控制台筛选 `[P0-002]`。这是开发预览，不是 Web 或微信发布包。
 
+## 自动化测试与一键检查
+
+在仓库根目录用 PowerShell 执行。首次安装或锁文件变化后，先运行 `pnpm install --frozen-lockfile`。纯规则、配置和新城测试不需要启动 Creator。
+
+```powershell
+pnpm test
+$LASTEXITCODE
+```
+
+应看到 `CORE`、`CFG`、`T01` 三组用例全部通过，退出码为 `0`。`T01-02` 用相同配置和固定时钟独立建城两次，比较完整状态并检查两城不共用对象。**日常一键检查用 `pnpm check`**，它还检查类型、代码规范和格式；因包含客户端类型检查，需要先按上文生成 Creator 声明。
+
+要确认测试确实能发现错误，可单独运行以下示范。第一条应返回 `1`，明确定位到 `T01-FAIL`，显示预期 250、实际 240。缺依赖或编译失败不算验证通过。无需改文件，接着运行正常测试应返回 `0`。
+
+```powershell
+pnpm test:failure
+$LASTEXITCODE
+pnpm test
+$LASTEXITCODE
+```
+
+`pnpm test:core` 只跑规则与新城，`pnpm test:config` 只跑配置。`pnpm test:coverage` 生成 `coverage/index.html` 和 `coverage/coverage-summary.json`。[命令范围与故障复验](docs/testing-guide.md#本地检查入口) · [新城初始化](docs/development-guide.md#无画面创建新城)
+
 ## 独立运行规则样例
 
 无需打开 Creator。在仓库根目录执行：
@@ -41,7 +63,7 @@ pnpm install --frozen-lockfile
 pnpm --filter city-core verify:sample
 ```
 
-样例用固定时间 1500 毫秒执行一次加法：初始计数 2，增加 3，上限 5 时得到新计数 5；只把上限改为 4 时返回 `LIMIT_EXCEEDED`，初始计数仍为 2。输出各组 `PASS` 并以 0 退出表示复算通过。这不是金币规则，也不会修改游戏画面或存档。
+样例用固定时间 1500 毫秒执行一次加法：初始计数 2，增加 3，上限 5 时得到新计数 5；只把上限改为 4 时返回 `LIMIT_EXCEEDED`，初始计数仍为 2。Vitest 报告包内用例全部通过且退出码为 `0` 表示复算通过。这不是金币规则，也不会修改游戏画面或存档。
 
 只检查规则包及其用例用 `pnpm --filter city-core typecheck`。根命令 `pnpm typecheck` 还会检查首局配置包和客户端，需要上方的 Creator 类型环境。详见[规则核心调用与检查](docs/development-guide.md#规则核心调用与检查)。
 
@@ -54,7 +76,7 @@ pnpm --filter game-config verify:sample
 $LASTEXITCODE
 ```
 
-确认输出 **13×9，117 格，5 种对象，3 项心愿**，各组 `PASS` 且退出码为 `0`。中途打印的三条 `CFG_` 诊断来自故意改坏的副本；正式数据不会被改写。末尾应显示早餐铺改为 70 时修桥差 10 金币，正式价格下修桥后余额为 0。
+确认输出 **13×9，117 格，5 种对象，3 项心愿**，所有配置用例通过且退出码为 `0`。`CFG-04` 的每个非法副本单独列出，`CFG-06` 核对三处错误能否同时定位。`CFG-09` 核对早餐铺改为 70 时修桥差 10 金币，正式价格下修桥后余额为 0。正式数据不会被改写。
 
 还可在上一步通过后，直接从公开入口查看五种价格、桥位和心愿编号：
 

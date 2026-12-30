@@ -25,25 +25,23 @@
 
 **TEST-01：TypeScript、ESLint、Prettier、Vitest。** 按[工程约定](development-guide.md#工程目录与编码规范)分开检查共享包、测试和客户端。纯规则不引入 Cocos、微信、文件读写或真实时钟；检查是否有跨包深导入、反向依赖、重复配置和资源缺失 `.meta`。格式化不触碰场景、预制体、引擎生成文件及锁文件。
 
-**TEST-06：先统一本地命令，按需再接 Git 与 CI。** 目前 `pnpm typecheck` 检查规则包、配置包、构建工具、包内样例和客户端，不执行样例断言。无画面检查在仓库根目录分别执行：
+**TEST-06：先统一本地命令，按需再接 Git 与 CI。** 在仓库根目录运行，首次使用按 [README](../README.md#自动化测试与一键检查) 安装依赖。下表对应[根脚本](../package.json)，测试均单次执行，不进入监听模式。
 
-- `pnpm --filter city-core verify:sample`：[固定时钟与状态转换](../README.md#独立运行规则样例)。
-- `pnpm --filter game-config verify:sample`：[配置复验](../README.md#独立验证首局配置)。[用例](../packages/game-config/tests/config.test.ts)核对基准地图、价格、心愿和只读结果，在副本中检查非法数据、批量诊断和摘要变化。独立收支算例不计经营收入，不代表已经运行施工、路网、发奖或完整新城回放。
-
-下表是规划入口，包内样例不是全仓 `test:core` 或 `test:config`。P0-005 建立基础测试入口，后续能力随对应功能接入。执行前核对实际 `package.json`，不得用空脚本、跳过失败或零用例冒充通过。
-
-| 规划入口 | 执行内容 |
+| 命令 | 实际检查范围 |
 | --- | --- |
-| `pnpm typecheck`、`pnpm lint`、`pnpm format:check` | 分别检查类型、代码规则和格式，不自动改写源码。 |
-| `pnpm format` | 仅对选定的手写文件主动修复格式，之后复查差异；不纳入只读检查。 |
-| `pnpm test:config`、`pnpm test:core` | 配置校验及纯规则单元测试，含正常、边界和失败输入。 |
-| `pnpm test:save`、`pnpm test:replay` | 隔离存储故障测试、固定时钟场景回放。 |
-| `pnpm test:performance` | 可重复执行的批量负载场景，不替代真机性能采样。 |
-| `pnpm test` | 汇总已实现的自动化测试，列出实际套件、执行数、跳过数与失败项。 |
-| `pnpm check` | 日常类型、规范、格式、配置、核心规则及已实现的基础存档检查。 |
-| `pnpm check:release` | 日常检查加本阶段全量自动回归、配置一致性及已接入的构建检查。重复套件不重复计数。 |
+| `pnpm check` | 依次执行类型、Lint、格式和正常测试。类型检查已构建共享包，因此只跑一遍正常用例。任何一步失败均停止。 |
+| `pnpm typecheck` | 规则、配置、构建工具、包内与跨包测试、Vitest 配置、客户端。需要 Creator 生成的类型环境，不执行测试断言。 |
+| `pnpm lint` | ESLint 检查共享包、工具、测试、客户端手写脚本和检查配置，警告也会导致失败。 |
+| `pnpm format:check` | Prettier 只读检查规则核心源码、包内和跨包测试、Vitest 与 ESLint 配置。不批量重排既有配置校验源码、客户端、资源或锁文件。 |
+| `pnpm test` | 构建共享包并运行正常套件，按文件、用例编号和参数定位结果。无需 Creator。 |
+| `pnpm test:core` | [规则包单元测试](../packages/city-core/tests/apply-action.test.ts)和[新城场景](../tests/scenarios/new-city.test.ts)。后者使用实际配置，检查完整初始业务状态及对象独立性。 |
+| `pnpm test:config` | [配置用例](../packages/game-config/tests/config.test.ts)：基准数据、异常输入、组合诊断、内容标识及独立收支算例。并非经营回放。 |
+| `pnpm test:failure` | 只运行[故意失败样本](../tests/failure/new-city.test.ts)，故意将金币期望写为 250。不会改写正式数据。 |
+| `pnpm test:coverage` | 运行正常套件并生成 V8 文本、HTML 和 JSON 汇总。统计两个共享包的运行代码，映射回源码；不含原始生成数据、构建脚本、测试和客户端。 |
 
-执行失败应返回非零退出码，定位到用例或源文件。用一次故意错误的独立样本确认检查能报错，恢复基准再跑；反例测试的预期是**准确拒绝指定错误**，不能把任意崩溃当成功。缺脚本或环境缺失时列明缺口与解除条件。
+**复验失败路径。** [Vitest 配置](../vitest.config.ts)按模式分开收集正常用例和故意失败样本，禁止 `.only`，找不到文件时返回非零。先运行 `pnpm test:failure`，核对仅 `T01-FAIL` 失败、路径和行号指向金币断言、期望 250、实际 240、退出码 1。再运行 `pnpm test`，应全部通过并退出 0。配置反例属于正常套件，只有准确拒绝指定输入才算通过。
+
+原有 `pnpm --filter city-core verify:sample`、`pnpm --filter game-config verify:sample` 各自只运行包内用例，不重复计入总数。`pnpm format`、`test:save`、`test:replay`、`test:performance` 和 `check:release` 仍为规划命令，分别留给选定文件修复、存档、完整回放、压力及阶段发布检查，不设空脚本。
 
 **TEST-03：行覆盖率为前期参考，不是统一放行线。** 城市核心、配置校验、心愿与奖励各以 90% 为目标，经济结算和存档恢复核心各以 95% 为目标。按模块记录统计范围、未覆盖分支及原因。界面和平台适配不以统一比例验收。错账、丢档、重复扣奖、预览误提交、失败重试和首局中断等关键路径必须有用例，不得用总覆盖率抵消。
 

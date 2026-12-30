@@ -8,3 +8,4 @@ export {
   type SampleState,
 } from './apply-action.js';
 export type * from './config-types.js';
+export { createNewCity, type NewCityResult, type NewCityState } from './create-new-city.js';

@@ -3,6 +3,28 @@
   "private": true,
   "packageManager": "pnpm@10.10.0",
   "scripts": {
-    "typecheck": "pnpm --filter city-core typecheck && pnpm --filter game-config typecheck && pnpm --filter game typecheck"
+    "build:tests": "pnpm --filter game-config build",
+    "typecheck": "pnpm --filter city-core typecheck && pnpm --filter game-config typecheck && tsc -p tsconfig.tests.json --noEmit && pnpm --filter game typecheck",
+    "lint": "eslint --max-warnings 0 packages tests apps/game/assets/scripts vitest.config.ts eslint.config.mjs",
+    "format:check": "prettier --check vitest.config.ts eslint.config.mjs \"tests/**/*.ts\" \"packages/*/tests/**/*.ts\" \"packages/city-core/src/**/*.ts\"",
+    "test": "pnpm run build:tests && vitest run",
+    "test:core": "pnpm run build:tests && vitest run packages/city-core/tests tests/scenarios",
+    "test:config": "pnpm run build:tests && vitest run packages/game-config/tests",
+    "test:failure": "pnpm run build:tests && vitest run --mode failure",
+    "test:coverage": "pnpm run build:tests && vitest run --coverage",
+    "check": "pnpm run typecheck && pnpm run lint && pnpm run format:check && vitest run"
+  },
+  "type": "module",
+  "devDependencies": {
+    "@eslint/js": "10.0.1",
+    "@types/node": "20.19.43",
+    "@vitest/coverage-v8": "4.1.12",
+    "city-core": "workspace:*",
+    "eslint": "10.17.0",
+    "game-config": "workspace:*",
+    "prettier": "3.10.3",
+    "typescript": "5.9.3",
+    "typescript-eslint": "8.79.0",
+    "vitest": "4.1.12"
   }
 }

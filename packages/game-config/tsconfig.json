@@ -10,6 +10,7 @@
     "verbatimModuleSyntax": true,
     "noEmitOnError": true,
     "declaration": true,
+    "sourceMap": true,
     "rootDir": "src",
     "outDir": "dist/lib",
     "noUncheckedIndexedAccess": true
