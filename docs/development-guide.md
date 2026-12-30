@@ -70,6 +70,16 @@ $LASTEXITCODE
 - **设备按实际可用性登记。** 分别记录可供测试的 Android 手机、iPhone 的型号和系统版本，未知或暂缺单列。无需填写序列号、手机号等个人标识。真机启动时再记录测试构建、微信版本和实测结果。
 - **配置与凭据。** 本地调试配置、私有配置文件、密钥和生成的微信包不入库。示例文件只写占位符。不要把 AppSecret、上传私钥或登录凭据放入客户端、截图或验收记录。提交前检查暂存差异，不只依赖忽略规则。
 
+## 双端构建与本地预览
+
+[根命令与复验步骤](../README.md#web-与微信最小构建)使用 Node 20.19.1、pnpm 10.10.0 和 Creator 3.8.8 候选版。构建并非发布，脚本不控制原工程窗口、不修改系统默认 Node，也不执行微信上传、提审或发布。
+
+- [构建脚本](../scripts/build-game.mjs)先通过根命令重建共享包。以固定 1500 毫秒调用同一个 `createNewCity`，把完整临时状态和批次写入 `reference.json`。没有存档版本。失败先看终端中的配置字段、来源和原因，不用默认金币兜底。
+- 每个批次在根目录 `build/<构建号>/` 单独保存，已有目录拒绝覆盖。`game/` 是隔离副本：仅取客户端资源、必要工程设置及已编译的本地运行包，给副本的 Main 场景写入本批次号。两个目标按顺序共用该输入，不依赖编辑器当前选中的场景。不将此副本导入微信工具。
+- 两份平台 JSON 保留参数。两次 Creator 命令均为 `--project <隔离工程> --build configPath=<平台 JSON>`，使用竖屏、非调试、无源码映射。检查各平台同名日志、退出码（本机成功为 36）、入口和场景，再检查包内批次、完整标识仅出现一次、非运行文件及测试或敏感字串。静态检查不证明端上已加载。输入变更须换构建号，原包重测只追加证据。
+- [本地预览](../scripts/preview-web.mjs)只监听 127.0.0.1，默认端口 7457，仅提供该批次的 Web 产物。与 Creator 编辑器预览分别核对，后者的展开信息显示「编辑器预览」。
+- [微信配置](../scripts/prepare-wechat.mjs)在 Creator 构建完毕后才从 `apps/game/.env.local` 读取 AppID，只写入忽略目录的 `wechatgame/project.config.json`。未填时生成游客占位包；补填后执行 `pnpm wechat:prepare <构建号>` 并重新导入。该操作不改变游戏代码和配置标识，也不证明目标账号有预览权限。不要分享完整构建目录、带 AppID 的截图或二维码。
+
 ## 工程目录与编码规范
 
 本节约定建项后的写法，不是可执行命令清单。依据[架构评审 §1、§9～10](architecture-review.md)的 A02～A03、E01～E04 和 WX01～WX05。首版只做本地单城，按实际使用顺序建目录，不提交空壳。
@@ -95,7 +105,7 @@ $LASTEXITCODE
 
 ### 规则核心调用与检查
 
-[规则包](../packages/city-core/package.json)的公开入口为 `city-core`，按 ES 模块导出。`pnpm --filter city-core build` 只编译 `src/`，输出 JavaScript 和声明到 `dist/lib/`。仅使用 ES2020 标准库类型，不加载 DOM、Node、微信或 Creator 全局声明。客户端未使用规则包，不为其提前添加依赖。
+[规则包](../packages/city-core/package.json)的公开入口为 `city-core`，按 ES 模块导出。`pnpm --filter city-core build` 只编译 `src/`，输出 JavaScript 和声明到 `dist/lib/`。仅使用 ES2020 标准库类型，不加载 DOM、Node、微信或 Creator 全局声明。客户端通过 `workspace:*` 使用两个包；`main` 和 `types` 与公开导出指向相同入口，兼容 Creator 的模块和类型解析。
 
 [最小转换](../packages/city-core/src/apply-action.ts)用计数验证调用约定，`SampleState`、`SampleAction` 和 `SampleConfig` 不是正式城市数据。调用方以同一时间基准取样，传入整数毫秒；规则不持有时钟或全局状态。
 
@@ -131,7 +141,7 @@ const result = createNewCity(firstCityConfig, clock.now());
 
 ### 首局配置调用与检查
 
-[配置包](../packages/game-config/package.json)从[九份 JSON](first-city-data.md#配置来源cfg-01cfg-02)读取正式数据，类型由 [city-core](../packages/city-core/src/config-types.ts) 声明。包内可用以下方式读取，客户端尚未接入：
+[配置包](../packages/game-config/package.json)从[九份 JSON](first-city-data.md#配置来源cfg-01cfg-02)读取正式数据，类型由 [city-core](../packages/city-core/src/config-types.ts) 声明。包内可用以下方式读取；[启动脚本](../apps/game/assets/scripts/bootstrap/GameBootstrap.ts)通过动态导入同一入口捕获配置校验异常并显示失败提示：
 
 ```ts
 import { firstCityConfig } from 'game-config';

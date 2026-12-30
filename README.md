@@ -2,7 +2,7 @@
 
 一款以两岸街区为起点的微信城市建造小游戏。首局要回答的问题是：修桥之后，如果把早餐铺移到桥头，哪些住户能买到早餐，哪些住户又会失去服务？玩家应能先比较差异，再决定是否迁店。
 
-**从[项目开发任务清单](docs/development-tasks.md)查看下一项和验收进度。** [最小竖屏工程](apps/game/)仅用于验证启动和触摸，不包含玩法或存档。
+**从[项目开发任务清单](docs/development-tasks.md)查看下一项和验收进度。** [最小竖屏工程](apps/game/)用于验证启动、触摸与只读新城数据，不执行经营或存档。
 
 ## 从哪里开始
 
@@ -27,10 +27,29 @@
 
 ## 本地启动
 
-1. 仓库根目录执行 `pnpm install --frozen-lockfile`（pnpm 10.10.0）。不必切换系统 Node。
+1. 仓库根目录执行 `pnpm install --frozen-lockfile`（pnpm 10.10.0），再执行 `pnpm --filter game-config build` 生成两个共享包。共享包变更后重新构建，不必切换系统 Node。
 2. 用 Cocos Creator 3.8.8 候选版打开 `apps/game`，不是仓库根目录。等资源导入完成，双击 [Main.scene](apps/game/assets/scenes/Main.scene)，场景面板选 2D。若显示 Untitled，先打开 Main 再预览。
 3. 在根目录执行 `pnpm typecheck`。首次打开前没有 `apps/game/temp/tsconfig.cocos.json`，应等待编辑器生成，不手改缓存。
-4. 点击编辑器浏览器预览，选择竖屏。应看到「两岸小城」、河道、启动成功和 DEV · P0-002。点击「点击测试」检查变色与次数，刷新后归零。控制台筛选 `[P0-002]`。这是开发预览，不是 Web 或微信发布包。
+4. 点击编辑器浏览器预览，选择竖屏。应看到「两岸小城」、河道、启动成功和 DEV · P0-006。点击「点击测试」检查变色与次数，刷新后归零。控制台筛选 `[P0-006]`。这是开发预览，不是 Web 或微信发布包。
+
+## Web 与微信最小构建
+
+先在根目录完成冻结安装。以下为 Windows PowerShell，示例批次仅用于演示格式。**复验已有包直接使用其构建号，从第 2 步开始；重新构建须按日期取未使用的流水号**。
+
+1. 构建：
+
+   ```powershell
+   $batch = '0.1.0-dev.20261230.006'
+   pnpm build:game $batch
+   ```
+
+   一次生成无画面对照 `build/<构建号>/reference.json`、`web-mobile/` 和 `wechatgame/`。脚本使用 3.8.8 候选版；安装位置不同可指定 `$env:COCOS_CREATOR`。只看 [Main](apps/game/assets/scenes/Main.scene) 的编辑器预览不能代替以下检查。
+
+2. Web：设好 `$batch` 后执行 `pnpm preview:web $batch`，打开终端显示的本机地址，以竖屏检查。端口占用时可在命令末尾另传端口，按 Ctrl+C 停止。不要直接双击 HTML。
+3. 微信：在 `apps/game/` 下将 [.env.example](apps/game/.env.example) 复制成 `.env.local`（已有就不覆盖），只填小游戏的 `WECHAT_GAME_APPID`。在根目录执行 `pnpm wechat:prepare $batch`。若构建时已填写，则自动绑定。打开微信开发者工具，选择**小游戏**，导入 `build/<构建号>/wechatgame`，确认目标账号后编译。不用 AppSecret，不上传版本。
+4. 对照：两端均应显示「两岸小城」、240 金币、3 户、每分钟收入 0。点「点击测试」再点「查看完整标识」，将两行拼成的 64 位标识和构建号与 `reference.json` 核对。用手机微信扫开发者工具的「预览」码，检查切后台返回、再次点按，保留脱敏证据。没有真实 AppID 时只能检查本地包，不能代替真机。
+
+[构建目录、故障定位与隐私](docs/development-guide.md#双端构建与本地预览) · [多端复验](docs/testing-guide.md#最小构建复验)
 
 ## 自动化测试与一键检查
 
@@ -88,7 +107,7 @@ pnpm --filter game-config exec node --input-type=module -e "import { firstCityCo
 
 ## 工程启用顺序
 
-当前 workspace 包含 `apps/game`、`packages/city-core` 和 `packages/game-config`。配置包只引用规则包的类型，客户端尚未接入这两个包。首版只做本地单城。
+当前 workspace 包含 `apps/game`、`packages/city-core` 和 `packages/game-config`。配置包只引用规则包的类型，客户端使用两个包的公开入口展示临时新城状态。首版只做本地单城。
 
 | 阶段 | 计划启用 | 交付重点 |
 | --- | --- | --- |
