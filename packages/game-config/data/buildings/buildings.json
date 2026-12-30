@@ -1,0 +1,67 @@
+[
+  {
+    "id": "residential",
+    "name": "住宅",
+    "price": 40,
+    "footprint": {
+      "width": 1,
+      "height": 1
+    },
+    "rotatable": true,
+    "requiresRoad": true,
+    "serviceType": null,
+    "assetId": "residential-01"
+  },
+  {
+    "id": "breakfast-shop",
+    "name": "早餐铺",
+    "price": 60,
+    "footprint": {
+      "width": 1,
+      "height": 1
+    },
+    "rotatable": true,
+    "requiresRoad": true,
+    "serviceType": "breakfast",
+    "assetId": "breakfast-shop-01"
+  },
+  {
+    "id": "park",
+    "name": "公园",
+    "price": 60,
+    "footprint": {
+      "width": 1,
+      "height": 1
+    },
+    "rotatable": true,
+    "requiresRoad": true,
+    "serviceType": "park",
+    "assetId": "park-01"
+  },
+  {
+    "id": "road",
+    "name": "道路",
+    "price": 0,
+    "footprint": {
+      "width": 1,
+      "height": 1
+    },
+    "rotatable": false,
+    "requiresRoad": false,
+    "serviceType": null,
+    "assetId": "road-01"
+  },
+  {
+    "id": "bridge",
+    "name": "桥梁",
+    "price": 120,
+    "footprint": {
+      "width": 1,
+      "height": 1
+    },
+    "rotatable": false,
+    "requiresRoad": false,
+    "serviceType": null,
+    "assetId": "bridge-01"
+  }
+]

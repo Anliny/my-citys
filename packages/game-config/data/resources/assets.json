@@ -1,0 +1,61 @@
+[
+  {
+    "id": "residential-01",
+    "typeId": "residential",
+    "directions": [
+      "n",
+      "e",
+      "s",
+      "w"
+    ],
+    "layers": [
+      "shadow",
+      "body"
+    ]
+  },
+  {
+    "id": "breakfast-shop-01",
+    "typeId": "breakfast-shop",
+    "directions": [
+      "n",
+      "e",
+      "s",
+      "w"
+    ],
+    "layers": [
+      "shadow",
+      "body"
+    ]
+  },
+  {
+    "id": "park-01",
+    "typeId": "park",
+    "directions": [
+      "n",
+      "e",
+      "s",
+      "w"
+    ],
+    "layers": [
+      "shadow",
+      "body"
+    ]
+  },
+  {
+    "id": "road-01",
+    "typeId": "road",
+    "directions": [],
+    "layers": [
+      "body"
+    ]
+  },
+  {
+    "id": "bridge-01",
+    "typeId": "bridge",
+    "directions": [],
+    "layers": [
+      "shadow",
+      "body"
+    ]
+  }
+]

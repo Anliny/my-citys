@@ -2,24 +2,24 @@
 
 适用范围：V0.1 本地单城。**配置描述城市的初始条件和玩法，存档记录已经发生的事实，读档时重新算出当前结果。** 例如早餐铺售价来自配置，拆除退款看该店的实付价，当前每分钟收入则由路网和实际客源计算。
 
-依据：[主方案 §02～09、§279](game-development.md)、[架构评审 A02～A03、E01～E04、WX02、WX05](architecture-review.md)、[工程目录与编码规范](development-guide.md#工程目录与编码规范)、[美术网格与朝向](art-production.md)。本文定义数据约束和验收样例，不是现成代码或可直接导入的存档。[任务及验收记录](development-tasks.md#pre-06-review)。
+依据：[主方案 §02～09、§279](game-development.md)、[架构评审 A02～A03、E01～E04、WX02、WX05](architecture-review.md)、[工程目录与编码规范](development-guide.md#工程目录与编码规范)、[美术网格与朝向](art-production.md)。本文定义数据约束和验收样例。[配置包](../packages/game-config/)提供首局输入，不包含可导入的存档或经营回放。[任务及验收记录](development-tasks.md#pre-06-review)。
 
 ## 配置来源（CFG-01、CFG-02）
 
 正式数据采用分文件 JSON。`packages/city-core` 声明规则输入的 TypeScript 类型，不读文件，也不依赖 Cocos、微信或配置包。`packages/game-config/src/` 将外部输入视为 `unknown`，完成运行时校验后再经公开入口提供不可变配置。应用装配时注入同一份配置；不得以类型断言、界面默认值或复制数值绕过校验。
 
-以下为 `packages/game-config/data/` 下的规划文件。每个值只在所属文件维护，其他文件按编号引用。测试变体与正式数据隔离。
+以下为 [正式数据目录](../packages/game-config/data/) 中的源文件。每个值只在所属文件维护，其他文件按编号引用。测试变体与正式数据隔离。修改后按[构建说明](development-guide.md#首局配置调用与检查)核对内容标识。
 
 | 文件 | 唯一维护的内容 |
 | --- | --- |
 | `manifest.json` | 玩法版本、配置文件清单及整套配置的内容标识。 |
-| `maps/first-city.json` | 尺寸、河道、桥位、桥台、初始道路、固定住户组与入口、学堂里范围。 |
+| `maps/first-city.json` | 尺寸、河道、桥位、桥台、初始道路、固定住户组与入口、学堂里范围和推荐位置。 |
 | `buildings/buildings.json` | 五种可建对象的类型、占地、建造价格、朝向能力、服务类别与资源引用。 |
 | `rules/economy.json` | 每个取得早餐服务的住户每分钟贡献的金币数。 |
 | `rules/service.json` | 四邻接、服务步数上限及同距选择规则。 |
 | `rules/construction.json` | 搬迁费用、拆除退款口径、修桥前置心愿及桥台可达条件；不重填建筑单价。 |
 | `progression/wishes.json` | W1～W3 条件和一次性奖励，按街区编号引用，不复制固定户数。 |
-| `resources/assets.json` | 资源标识、对应外观、方向与图层；不含价格和客源逻辑。 |
+| `resources/assets.json` | 逻辑资源标识、对应外观、方向与图层；不含实际美术文件、价格和客源逻辑。 |
 | `initial/new-city.json` | 默认城名、起始金币、起始地图引用。不得混入通桥或试玩对照档。 |
 
 ## 编号和实例（CFG-03）

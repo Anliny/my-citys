@@ -7,3 +7,4 @@ export {
   type SampleConfig,
   type SampleState,
 } from './apply-action.js';
+export type * from './config-types.js';

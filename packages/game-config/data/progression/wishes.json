@@ -1,0 +1,46 @@
+[
+  {
+    "id": "W1",
+    "name": "柳巷吃上热早饭",
+    "districtId": "liuxiang",
+    "requiresBridge": false,
+    "condition": {
+      "kind": "all-fixed-served",
+      "serviceType": "breakfast"
+    },
+    "oneTimeReward": {
+      "kind": "coins",
+      "amount": 40
+    }
+  },
+  {
+    "id": "W2",
+    "name": "放学后有地方散步",
+    "districtId": "xuetangli",
+    "requiresBridge": false,
+    "condition": {
+      "kind": "connected-homes-served",
+      "serviceType": "park",
+      "minConnected": 2,
+      "minServed": 2
+    },
+    "oneTimeReward": {
+      "kind": "coins",
+      "amount": 40
+    }
+  },
+  {
+    "id": "W3",
+    "name": "渔村也想买早餐",
+    "districtId": "yucun",
+    "requiresBridge": true,
+    "condition": {
+      "kind": "all-fixed-served",
+      "serviceType": "breakfast"
+    },
+    "oneTimeReward": {
+      "kind": "stamp",
+      "name": "跨河早市"
+    }
+  }
+]

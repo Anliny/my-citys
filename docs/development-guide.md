@@ -112,6 +112,23 @@ const result = applyAction(initial, { type: 'increment', amount: 3 }, { maxCount
 - 依次检查上限、原状态、操作和时间；无效上限、状态或操作分别返回 `INVALID_CONFIG`、`INVALID_STATE` 或 `INVALID_ACTION`。原计数已超过上限是无效状态；新增后才超限则返回 `LIMIT_EXCEEDED`。成功仅返回新的只读候选状态，不修改输入。
 - [包内复算样例](../packages/city-core/tests/apply-action.test.ts)通过公开入口消费声明和运行产物。`verify:sample` 先构建规则，再单独编译用例到 `dist/tests/` 并用 Node 内置断言运行；测试不进入公开产物。执行方法见 [README](../README.md#独立运行规则样例)。
 
+### 首局配置调用与检查
+
+[配置包](../packages/game-config/package.json)从[九份 JSON](first-city-data.md#配置来源cfg-01cfg-02)读取正式数据，类型由 [city-core](../packages/city-core/src/config-types.ts) 声明。包内可用以下方式读取，客户端尚未接入：
+
+```ts
+import { firstCityConfig } from 'game-config';
+
+const { map, cells } = firstCityConfig;
+const { x, y } = map.bridgeSite;
+const bridgeCell = cells[y * map.width + x]; // (8,4) 是预留桥位，不代表已经通桥。
+```
+
+- **构建**：在仓库根执行 `pnpm --filter game-config build`，先编译规则声明和配置包，再按固定文件清单读取数据。[校验器](../packages/game-config/src/validate.ts)检查结构、数值和引用；独立错误一起报告，不用结构错误的文件继续推断关联。配置检查失败会非零退出，不保留上一轮的 `dist/lib/raw-config.js`。
+- **标识**：[构建脚本](../packages/game-config/scripts/sources.ts)按清单角色名组合九份解析结果，仅去掉 `manifest.configContentId`。递归排序对象键，数组保序，以无缩进 JSON 的 UTF-8 字节计算 SHA-256，输出 64 位小写十六进制。`configVersion` 表示玩法版本，不能代替内容标识。
+- **维护**：日常构建只核对标识，不改源文件。若出现 `CFG_CONTENT_ID`，先核实差异；仅在有意修改正式数据后执行 `pnpm --filter game-config refresh:manifest`，重新生成[清单](../packages/game-config/data/manifest.json)中的标识，再按 [README](../README.md#独立验证首局配置) 复算并检查差异。不要手填摘要或把刷新当作玩法验收。
+- **运行**：[公开入口](../packages/game-config/src/index.ts)加载生成的数据并再次校验，由地图特征按行派生逻辑格，递归冻结后导出 `firstCityConfig`。运行时不读文件、不计算摘要，也不引用 Node、Cocos、微信或规则运行时代码。`dist/scripts/` 和 `dist/tests/` 仅用于构建与复验。
+
 ### 客户端脚本边界
 
 `apps/game/assets/scripts/` 内按职责放置代码。只有 `bootstrap` 负责选择具体平台实现并装配依赖。

@@ -1,0 +1,30 @@
+{
+  "name": "game-config",
+  "private": true,
+  "type": "module",
+  "exports": {
+    ".": {
+      "types": "./dist/lib/index.d.ts",
+      "default": "./dist/lib/index.js"
+    }
+  },
+  "imports": {
+    "#validation": "./dist/lib/validate.js",
+    "#sources": "./dist/scripts/sources.js"
+  },
+  "files": [
+    "dist/lib"
+  ],
+  "scripts": {
+    "compile": "pnpm --filter city-core build && tsc -p tsconfig.json && tsc -p tsconfig.tools.json",
+    "build": "pnpm run compile && node dist/scripts/build.js",
+    "refresh:manifest": "pnpm run compile && node dist/scripts/build.js --refresh",
+    "typecheck": "pnpm run build && tsc --noEmit && tsc -p tsconfig.tools.json --noEmit && tsc -p tsconfig.tests.json --noEmit",
+    "verify:sample": "pnpm run build && tsc -p tsconfig.tests.json && node dist/tests/config.test.js"
+  },
+  "devDependencies": {
+    "@types/node": "20.19.43",
+    "city-core": "workspace:*",
+    "typescript": "5.9.3"
+  }
+}

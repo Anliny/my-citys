@@ -25,7 +25,12 @@
 
 **TEST-01：TypeScript、ESLint、Prettier、Vitest。** 按[工程约定](development-guide.md#工程目录与编码规范)分开检查共享包、测试和客户端。纯规则不引入 Cocos、微信、文件读写或真实时钟；检查是否有跨包深导入、反向依赖、重复配置和资源缺失 `.meta`。格式化不触碰场景、预制体、引擎生成文件及锁文件。
 
-**TEST-06：先统一本地命令，按需再接 Git 与 CI。** 以下为约定名称，目前 `pnpm typecheck` 检查规则包、包内样例和客户端；[独立复算](../README.md#独立运行规则样例)使用包内 `verify:sample`，不是全仓 `test:core`。P0-005 建立可运行的基础入口，后续能力随对应功能接入。执行前核对实际 `package.json`，不得用空脚本、跳过失败或零用例冒充通过。
+**TEST-06：先统一本地命令，按需再接 Git 与 CI。** 目前 `pnpm typecheck` 检查规则包、配置包、构建工具、包内样例和客户端，不执行样例断言。无画面检查在仓库根目录分别执行：
+
+- `pnpm --filter city-core verify:sample`：[固定时钟与状态转换](../README.md#独立运行规则样例)。
+- `pnpm --filter game-config verify:sample`：[配置复验](../README.md#独立验证首局配置)。[用例](../packages/game-config/tests/config.test.ts)核对基准地图、价格、心愿和只读结果，在副本中检查非法数据、批量诊断和摘要变化。独立收支算例不计经营收入，不代表已经运行施工、路网、发奖或完整新城回放。
+
+下表是规划入口，包内样例不是全仓 `test:core` 或 `test:config`。P0-005 建立基础测试入口，后续能力随对应功能接入。执行前核对实际 `package.json`，不得用空脚本、跳过失败或零用例冒充通过。
 
 | 规划入口 | 执行内容 |
 | --- | --- |

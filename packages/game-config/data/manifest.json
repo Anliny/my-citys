@@ -1,0 +1,14 @@
+{
+  "configVersion": 1,
+  "files": {
+    "map": "maps/first-city.json",
+    "buildings": "buildings/buildings.json",
+    "economy": "rules/economy.json",
+    "service": "rules/service.json",
+    "construction": "rules/construction.json",
+    "wishes": "progression/wishes.json",
+    "assets": "resources/assets.json",
+    "initial": "initial/new-city.json"
+  },
+  "configContentId": "fd5031cf4d121f1f89c65af983d992d9f47315cfd7ff00f8cd50277632b26033"
+}

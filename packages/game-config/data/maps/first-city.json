@@ -1,0 +1,78 @@
+{
+  "id": "first-city",
+  "width": 13,
+  "height": 9,
+  "river": {
+    "column": 8
+  },
+  "bridgeSite": { "x": 8, "y": 4 },
+  "abutments": {
+    "west": { "x": 7, "y": 4 },
+    "east": { "x": 9, "y": 4 }
+  },
+  "initialRoads": [
+    { "x": 0, "y": 4 },
+    { "x": 1, "y": 4 },
+    { "x": 2, "y": 4 },
+    { "x": 3, "y": 4 },
+    { "x": 4, "y": 4 },
+    { "x": 7, "y": 4 },
+    { "x": 9, "y": 4 },
+    { "x": 10, "y": 4 }
+  ],
+  "mainRoadDistrictId": "liuxiang",
+  "fixedDistricts": [
+    {
+      "id": "liuxiang",
+      "name": "柳巷",
+      "position": { "x": 0, "y": 3 },
+      "entrance": { "x": 0, "y": 4 },
+      "households": 3
+    },
+    {
+      "id": "yucun",
+      "name": "渔村",
+      "position": { "x": 10, "y": 3 },
+      "entrance": { "x": 10, "y": 4 },
+      "households": 4
+    }
+  ],
+  "housingDistrict": {
+    "id": "xuetangli",
+    "name": "学堂里",
+    "from": { "x": 4, "y": 2 },
+    "to": { "x": 6, "y": 6 }
+  },
+  "suggestedSites": [
+    {
+      "id": "old-street",
+      "typeId": "breakfast-shop",
+      "position": { "x": 2, "y": 3 },
+      "direction": "s"
+    },
+    {
+      "id": "bridgehead",
+      "typeId": "breakfast-shop",
+      "position": { "x": 6, "y": 3 },
+      "direction": "s"
+    },
+    {
+      "id": "school-north",
+      "typeId": "residential",
+      "position": { "x": 5, "y": 3 },
+      "direction": "s"
+    },
+    {
+      "id": "school-south",
+      "typeId": "residential",
+      "position": { "x": 5, "y": 5 },
+      "direction": "n"
+    },
+    {
+      "id": "school-park",
+      "typeId": "park",
+      "position": { "x": 4, "y": 3 },
+      "direction": "s"
+    }
+  ]
+}

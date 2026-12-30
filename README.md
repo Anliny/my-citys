@@ -43,17 +43,37 @@ pnpm --filter city-core verify:sample
 
 样例用固定时间 1500 毫秒执行一次加法：初始计数 2，增加 3，上限 5 时得到新计数 5；只把上限改为 4 时返回 `LIMIT_EXCEEDED`，初始计数仍为 2。输出各组 `PASS` 并以 0 退出表示复算通过。这不是金币规则，也不会修改游戏画面或存档。
 
-只检查规则包及其用例用 `pnpm --filter city-core typecheck`。根命令 `pnpm typecheck` 还会检查客户端，需要上方的 Creator 类型环境。详见[规则核心调用与检查](docs/development-guide.md#规则核心调用与检查)。
+只检查规则包及其用例用 `pnpm --filter city-core typecheck`。根命令 `pnpm typecheck` 还会检查首局配置包和客户端，需要上方的 Creator 类型环境。详见[规则核心调用与检查](docs/development-guide.md#规则核心调用与检查)。
+
+## 独立验证首局配置
+
+在仓库根目录打开 PowerShell。首次使用或锁文件有变化时先执行 `pnpm install --frozen-lockfile`。无需打开 Creator，游戏画面不会改变。
+
+```powershell
+pnpm --filter game-config verify:sample
+$LASTEXITCODE
+```
+
+确认输出 **13×9，117 格，5 种对象，3 项心愿**，各组 `PASS` 且退出码为 `0`。中途打印的三条 `CFG_` 诊断来自故意改坏的副本；正式数据不会被改写。末尾应显示早餐铺改为 70 时修桥差 10 金币，正式价格下修桥后余额为 0。
+
+还可在上一步通过后，直接从公开入口查看五种价格、桥位和心愿编号：
+
+```powershell
+pnpm --filter game-config exec node --input-type=module -e "import { firstCityConfig as c } from 'game-config'; console.table(c.buildings.map(({name, price}) => ({name, price}))); console.log(c.map.bridgeSite, c.wishes.map(w => w.id));"
+```
+
+[首局数据目录](packages/game-config/data/) · [配置构建与维护](docs/development-guide.md#首局配置调用与检查)
 
 ## 工程启用顺序
 
-当前 workspace 包含 `apps/game` 和 `packages/city-core`，两者暂未接线。首版只做本地单城。
+当前 workspace 包含 `apps/game`、`packages/city-core` 和 `packages/game-config`。配置包只引用规则包的类型，客户端尚未接入这两个包。首版只做本地单城。
 
 | 阶段 | 计划启用 | 交付重点 |
 | --- | --- | --- |
 | P0-002 | `apps/game/` | Cocos Creator 3.8 LTS 系列、TypeScript、最小竖屏场景 |
 | P0-003 | `packages/city-core/` | 独立编译纯规则、固定时钟复算 |
-| P0-004～005 | `packages/game-config/`、测试入口 | 校验首局配置、运行 Vitest |
+| P0-004 | `packages/game-config/` | 校验首局配置、派生逻辑格并核对内容标识 |
+| P0-005 | 自动化测试入口 | 统一测试命令、运行 Vitest |
 | P0-006 | Web 与微信构建 | 对照配置标识，分别保留调试、构建和真机证据 |
 | P3 / P4 | `apps/server/`、`apps/admin/` | 先试接 NestJS 与 PostgreSQL，再建 Vue 3 运营后台 |
 

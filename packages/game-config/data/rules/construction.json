@@ -1,0 +1,12 @@
+{
+  "movePrice": 0,
+  "demolitionRefund": "paid-price",
+  "bridge": {
+    "requiredWishes": [
+      "W1",
+      "W2"
+    ],
+    "westAccessDistrictId": "liuxiang",
+    "eastAccessDistrictId": "yucun"
+  }
+}
